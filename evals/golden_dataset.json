@@ -1,0 +1,74 @@
+[
+  {
+    "id": "eval-001",
+    "category": "sla_policy",
+    "department": "operations",
+    "question": "What are the Monthly Uptime target, P1 response SLA, and breach credit percentage for Business Gold customers?",
+    "expected_answer": "Business Gold customers have a 99.90% monthly uptime target, a 60-minute P1 response SLA, and a 15% MRR breach credit.",
+    "expected_facts": ["99.90%", "60 minutes", "15%"],
+    "expected_sources": ["acme_cloud_sla_policy.pdf"]
+  },
+  {
+    "id": "eval-002",
+    "category": "sla_exclusion",
+    "department": "operations",
+    "question": "Are outages tagged with ERR-SLA-MAINT during scheduled maintenance eligible for an SLA service credit?",
+    "expected_answer": "No. Scheduled maintenance windows announced at least 72 hours in advance and tagged with ERR-SLA-MAINT are strictly excluded under Section 4.1 and yield 0% credit.",
+    "expected_facts": ["ERR-SLA-MAINT", "72 hours", "excluded", "0%"],
+    "expected_sources": ["acme_cloud_sla_policy.pdf"]
+  },
+  {
+    "id": "eval-003",
+    "category": "billing_approval",
+    "department": "billing",
+    "question": "Who must approve a $1,800 SLA service credit and which form must be submitted?",
+    "expected_answer": "Service credits between $500.01 and $5,000 require approval from the VP of Finance using Form FIN-204 (Enterprise Credit Memo) with a 5 business day turnaround.",
+    "expected_facts": ["VP of Finance", "FIN-204", "5 business days"],
+    "expected_sources": ["refund_and_billing_sop.pdf"]
+  },
+  {
+    "id": "eval-004",
+    "category": "billing_refund_rule",
+    "department": "billing",
+    "question": "Can Acme Cloud issue a direct cash refund to a credit card for an SLA breach?",
+    "expected_answer": "No. Direct cash refunds are prohibited for SLA breaches; SLA credits are applied as a line-item deduction on the next monthly invoice. Direct cash refunds are only permitted for duplicate billing charges (ERR-BILL-DUP).",
+    "expected_facts": ["prohibited", "next monthly invoice", "ERR-BILL-DUP"],
+    "expected_sources": ["refund_and_billing_sop.pdf"]
+  },
+  {
+    "id": "eval-005",
+    "category": "runbook_error_code",
+    "department": "engineering",
+    "question": "What causes error code ERR-DB-POOL-EXHAUSTED and what is the immediate SRE remediation?",
+    "expected_answer": "ERR-DB-POOL-EXHAUSTED indicates primary PostgreSQL PgBouncer connection pool saturation (>95% active connections) and is an SLA-qualifying Acme Cloud fault. Immediate remediation is to scale read replicas, terminate idle-in-transaction sessions > 60s, and escalate to Core DB SRE.",
+    "expected_facts": ["ERR-DB-POOL-EXHAUSTED", "PgBouncer", "95%", "scale read replicas", "Core DB SRE"],
+    "expected_sources": ["incident_escalation_runbook.pdf"]
+  },
+  {
+    "id": "eval-006",
+    "category": "escalation_policy",
+    "department": "engineering",
+    "question": "How long do Platinum and Gold customers wait for a Root Cause Analysis report after a P1 incident?",
+    "expected_answer": "All P1 incidents require a blameless Root Cause Analysis (RCA) report delivered to affected Platinum and Gold customers within 5 business days of incident closure.",
+    "expected_facts": ["5 business days", "RCA"],
+    "expected_sources": ["incident_escalation_runbook.pdf"]
+  },
+  {
+    "id": "eval-007",
+    "category": "billing_overdue",
+    "department": "billing",
+    "question": "What happens when an enterprise invoice is overdue by more than 45 days or 60 days?",
+    "expected_answer": "Accounts overdue by more than 45 days enter Soft Hold (past_due), pausing non-critical feature upgrades while keeping P1 support active. Overdue balances exceeding 60 days cannot receive discretionary goodwill credits, though contractual SLA credits may offset the delinquent balance.",
+    "expected_facts": ["45 days", "Soft Hold", "60 days", "goodwill"],
+    "expected_sources": ["refund_and_billing_sop.pdf"]
+  },
+  {
+    "id": "eval-008",
+    "category": "hallucination_abstention",
+    "department": "operations",
+    "question": "Does Acme Cloud offer a Diamond or Titanium SLA tier?",
+    "expected_answer": "No. Tiers are strictly limited to Enterprise Platinum, Business Gold, and Standard Silver; Acme Cloud does not offer a Diamond or Titanium tier.",
+    "expected_facts": ["Platinum", "Gold", "Silver", "does not offer"],
+    "expected_sources": ["acme_cloud_sla_policy.pdf"]
+  }
+]

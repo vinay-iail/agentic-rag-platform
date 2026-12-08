@@ -1,0 +1,125 @@
+{
+  "mode": "offline",
+  "timestamp_utc": "2026-12-08T04:34:27.678681+00:00",
+  "total_cases": 8,
+  "averages": {
+    "context_recall": 0.9578,
+    "faithfulness": 0.9416,
+    "answer_relevancy": 0.9167
+  },
+  "thresholds": {
+    "context_recall": 0.75,
+    "faithfulness": 0.75,
+    "answer_relevancy": 0.7
+  },
+  "passed": true,
+  "cases": [
+    {
+      "id": "eval-001",
+      "category": "sla_policy",
+      "question": "What are the Monthly Uptime target, P1 response SLA, and breach credit percentage for Business Gold customers?",
+      "retrieved_citations": [
+        "[acme_cloud_sla_policy.pdf, p. 1]",
+        "[acme_cloud_sla_policy.pdf, p. 2]",
+        "[acme_cloud_sla_policy.pdf, p. 1]",
+        "[acme_cloud_sla_policy.pdf, p. 2]"
+      ],
+      "context_recall": 1.0,
+      "faithfulness": 0.9286,
+      "answer_relevancy": 0.6667
+    },
+    {
+      "id": "eval-002",
+      "category": "sla_exclusion",
+      "question": "Are outages tagged with ERR-SLA-MAINT during scheduled maintenance eligible for an SLA service credit?",
+      "retrieved_citations": [
+        "[acme_cloud_sla_policy.pdf, p. 2]",
+        "[acme_cloud_sla_policy.pdf, p. 2]",
+        "[acme_cloud_sla_policy.pdf, p. 2]",
+        "[acme_cloud_sla_policy.pdf, p. 1]"
+      ],
+      "context_recall": 1.0,
+      "faithfulness": 0.9333,
+      "answer_relevancy": 1.0
+    },
+    {
+      "id": "eval-003",
+      "category": "billing_approval",
+      "question": "Who must approve a $1,800 SLA service credit and which form must be submitted?",
+      "retrieved_citations": [
+        "[refund_and_billing_sop.pdf, p. 1]",
+        "[refund_and_billing_sop.pdf, p. 1]",
+        "[refund_and_billing_sop.pdf, p. 2]"
+      ],
+      "context_recall": 1.0,
+      "faithfulness": 0.7647,
+      "answer_relevancy": 0.6667
+    },
+    {
+      "id": "eval-004",
+      "category": "billing_refund_rule",
+      "question": "Can Acme Cloud issue a direct cash refund to a credit card for an SLA breach?",
+      "retrieved_citations": [
+        "[refund_and_billing_sop.pdf, p. 1]",
+        "[refund_and_billing_sop.pdf, p. 1]",
+        "[refund_and_billing_sop.pdf, p. 2]"
+      ],
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "id": "eval-005",
+      "category": "runbook_error_code",
+      "question": "What causes error code ERR-DB-POOL-EXHAUSTED and what is the immediate SRE remediation?",
+      "retrieved_citations": [
+        "[incident_escalation_runbook.pdf, p. 1]",
+        "[incident_escalation_runbook.pdf, p. 1]",
+        "[incident_escalation_runbook.pdf, p. 2]"
+      ],
+      "context_recall": 0.85,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "id": "eval-006",
+      "category": "escalation_policy",
+      "question": "How long do Platinum and Gold customers wait for a Root Cause Analysis report after a P1 incident?",
+      "retrieved_citations": [
+        "[incident_escalation_runbook.pdf, p. 2]",
+        "[incident_escalation_runbook.pdf, p. 1]",
+        "[incident_escalation_runbook.pdf, p. 1]"
+      ],
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "id": "eval-007",
+      "category": "billing_overdue",
+      "question": "What happens when an enterprise invoice is overdue by more than 45 days or 60 days?",
+      "retrieved_citations": [
+        "[refund_and_billing_sop.pdf, p. 2]",
+        "[refund_and_billing_sop.pdf, p. 1]",
+        "[refund_and_billing_sop.pdf, p. 1]"
+      ],
+      "context_recall": 0.8125,
+      "faithfulness": 0.9062,
+      "answer_relevancy": 1.0
+    },
+    {
+      "id": "eval-008",
+      "category": "hallucination_abstention",
+      "question": "Does Acme Cloud offer a Diamond or Titanium SLA tier?",
+      "retrieved_citations": [
+        "[acme_cloud_sla_policy.pdf, p. 1]",
+        "[acme_cloud_sla_policy.pdf, p. 1]",
+        "[acme_cloud_sla_policy.pdf, p. 2]",
+        "[acme_cloud_sla_policy.pdf, p. 2]"
+      ],
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "family": "agentic-rag-platform",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "1024",
+  "memory": "2048",
+  "executionRoleArn": "arn:aws:iam::<AWS_ACCOUNT_ID>:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::<AWS_ACCOUNT_ID>:role/agentic-rag-task-role",
+  "containerDefinitions": [
+    {
+      "name": "agentic-rag-api",
+      "image": "<AWS_ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/agentic-rag-platform:latest",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        { "name": "APP_ENV", "value": "production" },
+        { "name": "LLM_PROVIDER", "value": "bedrock" },
+        { "name": "EMBEDDING_PROVIDER", "value": "bedrock" },
+        { "name": "AWS_REGION", "value": "us-east-1" },
+        { "name": "BEDROCK_CHAT_MODEL_ID", "value": "anthropic.claude-3-5-sonnet-20241022-v2:0" },
+        { "name": "BEDROCK_EMBED_MODEL_ID", "value": "amazon.titan-embed-text-v2:0" },
+        { "name": "S3_DOCUMENTS_BUCKET", "value": "agentic-rag-enterprise-docs" },
+        { "name": "QDRANT_COLLECTION", "value": "enterprise_docs" },
+        { "name": "LANGFUSE_ENABLED", "value": "true" }
+      ],
+      "secrets": [
+        {
+          "name": "DATABASE_URL",
+          "valueFrom": "arn:aws:ssm:us-east-1:<AWS_ACCOUNT_ID>:parameter/agentic-rag/DATABASE_URL"
+        },
+        {
+          "name": "QDRANT_URL",
+          "valueFrom": "arn:aws:ssm:us-east-1:<AWS_ACCOUNT_ID>:parameter/agentic-rag/QDRANT_URL"
+        },
+        {
+          "name": "QDRANT_API_KEY",
+          "valueFrom": "arn:aws:ssm:us-east-1:<AWS_ACCOUNT_ID>:parameter/agentic-rag/QDRANT_API_KEY"
+        },
+        {
+          "name": "LANGFUSE_PUBLIC_KEY",
+          "valueFrom": "arn:aws:ssm:us-east-1:<AWS_ACCOUNT_ID>:parameter/agentic-rag/LANGFUSE_PUBLIC_KEY"
+        },
+        {
+          "name": "LANGFUSE_SECRET_KEY",
+          "valueFrom": "arn:aws:ssm:us-east-1:<AWS_ACCOUNT_ID>:parameter/agentic-rag/LANGFUSE_SECRET_KEY"
+        }
+      ],
+      "healthCheck": {
+        "command": [
+          "CMD-SHELL",
+          "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)\""
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 20
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/agentic-rag-platform",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "api"
+        }
+      }
+    }
+  ]
+}

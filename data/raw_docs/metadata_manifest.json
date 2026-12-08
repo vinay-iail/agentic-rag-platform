@@ -1,0 +1,29 @@
+[
+  {
+    "filename": "acme_cloud_sla_policy.pdf",
+    "doc_id": "POL-SLA-2026",
+    "title": "Acme Cloud Enterprise SLA Policy",
+    "department": "operations",
+    "doc_type": "policy",
+    "effective_year": 2026,
+    "version": "3.2"
+  },
+  {
+    "filename": "refund_and_billing_sop.pdf",
+    "doc_id": "SOP-FIN-2026",
+    "title": "Refund and Billing Adjustments SOP",
+    "department": "billing",
+    "doc_type": "sop",
+    "effective_year": 2026,
+    "version": "2.4"
+  },
+  {
+    "filename": "incident_escalation_runbook.pdf",
+    "doc_id": "RUN-ENG-2026",
+    "title": "Production Incident Escalation Runbook",
+    "department": "engineering",
+    "doc_type": "runbook",
+    "effective_year": 2026,
+    "version": "4.1"
+  }
+]

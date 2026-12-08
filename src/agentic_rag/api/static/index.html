@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic RAG & Multi-Agent Platform</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --border: #1f2937;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .layout {
+      max-width: 1220px;
+      margin: 24px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    textarea, input, select {
+      width: 100%;
+      background: #0b1120;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      margin-top: 10px;
+      align-items: center;
+    }
+    button {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.secondary {
+      background: #1f2937;
+      color: var(--text);
+      font-weight: 600;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .samples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .sample-chip {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .sample-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .answer-box {
+      margin-top: 16px;
+      padding: 16px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 120px;
+      white-space: pre-wrap;
+    }
+    .citations { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .cite-pill {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+    .timeline { display: flex; flex-direction: column; gap: 10px; max-height: 440px; overflow-y: auto; }
+    .step {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #0f172a;
+      border-left: 3px solid var(--accent);
+      font-size: 0.84rem;
+    }
+    .step-title { font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+    .step pre {
+      margin: 0;
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .status-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+    .grounded-ok { color: var(--green); font-weight: 700; font-size: 0.82rem; }
+    .grounded-warn { color: var(--amber); font-weight: 700; font-size: 0.82rem; }
+    .ingest-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Agentic RAG &amp; Multi-Agent Platform</h1>
+    <div>
+      <span id="healthBadge" class="badge">Checking API...</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Column: Query & Verified Answer -->
+    <section class="card">
+      <h2>Ask the Multi-Agent Platform</h2>
+      <textarea id="question" rows="3" placeholder="Ask about SLA policies, tickets (TKT-9012), billing approval (FIN-204), or cloud status..."></textarea>
+
+      <div class="controls">
+        <select id="transport">
+          <option value="sse">Stream via SSE (/api/v1/chat/stream)</option>
+          <option value="ws">Stream via WebSocket (/ws/chat)</option>
+        </select>
+        <select id="department">
+          <option value="">All Departments (Router Auto)</option>
+          <option value="operations">Operations (SLA Policies)</option>
+          <option value="billing">Billing &amp; Finance (SOPs)</option>
+          <option value="engineering">Engineering SRE (Runbooks)</option>
+        </select>
+        <button id="askBtn" onclick="runQuery()">Run Agent</button>
+      </div>
+
+      <div class="samples">
+        <span class="sample-chip" onclick="useSample('Does ticket TKT-9012 qualify for an SLA credit and who must approve it?')">Hybrid: TKT-9012 Credit &amp; Approver</span>
+        <span class="sample-chip" onclick="useSample('Can Helios Health claim an SLA credit for ticket TKT-9015?')">Exclusion: TKT-9015 (ERR-SLA-MAINT)</span>
+        <span class="sample-chip" onclick="useSample('What is the current health status of us-east-1?')">API Tool: us-east-1 Status</span>
+        <span class="sample-chip" onclick="useSample('Which form and approver are needed for a $1,800 service credit?')">Docs: Billing Form FIN-204</span>
+        <span class="sample-chip" onclick="useSample('Do you offer a Diamond SLA tier?')">Hallucination Trap: Diamond Tier</span>
+      </div>
+
+      <div class="status-row">
+        <span id="groundedStatus" class="muted"></span>
+      </div>
+      <div id="answerBox" class="answer-box">Submit a query above to watch LangGraph route, retrieve, run SQL/API tools, and verify groundedness in real time.</div>
+      <div id="citationsBox" class="citations"></div>
+    </section>
+
+    <!-- Right Column: Real-time LangGraph Execution Trace + Ingestion -->
+    <section style="display:flex; flex-direction:column; gap:20px;">
+      <div class="card">
+        <h2>Live LangGraph Execution Trace</h2>
+        <div id="timeline" class="timeline">
+          <div style="color:var(--muted); font-size:0.85rem;">Waiting for query...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Knowledge Base Ingestion (Qdrant Hybrid)</h2>
+        <button class="secondary" style="width:100%;" onclick="ingestDirectory()">Index Enterprise Sample PDFs (data/raw_docs/)</button>
+        <hr style="border-color:var(--border); margin:14px 0;" />
+        <input type="file" id="pdfFile" accept=".pdf" />
+        <div class="ingest-row">
+          <select id="uploadDept">
+            <option value="operations">operations</option>
+            <option value="billing">billing</option>
+            <option value="engineering">engineering</option>
+          </select>
+          <button class="secondary" onclick="uploadPdf()">Upload &amp; Index PDF</button>
+        </div>
+        <div id="ingestStatus" style="margin-top:8px; font-size:0.82rem; color:var(--muted);"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    async function loadHealth() {
+      try {
+        const res = await fetch('/health');
+        const data = await res.json();
+        document.getElementById('healthBadge').textContent =
+          `LLM: ${data.llm_provider} | Embed: ${data.embedding_provider} | Qdrant: ${data.qdrant_collection}`;
+      } catch (err) {
+        document.getElementById('healthBadge').textContent = 'API Offline';
+      }
+    }
+    loadHealth();
+
+    function useSample(text) {
+      document.getElementById('question').value = text;
+    }
+
+    function appendStep(node, trace) {
+      const timeline = document.getElementById('timeline');
+      const div = document.createElement('div');
+      div.className = 'step';
+      div.innerHTML = `<div class="step-title">● ${node}</div><pre>${JSON.stringify(trace, null, 2)}</pre>`;
+      timeline.appendChild(div);
+      timeline.scrollTop = timeline.scrollHeight;
+    }
+
+    function renderFinal(payload) {
+      document.getElementById('answerBox').textContent = payload.answer || '(No answer)';
+      const statusEl = document.getElementById('groundedStatus');
+      statusEl.className = payload.is_grounded ? 'grounded-ok' : 'grounded-warn';
+      statusEl.textContent = payload.is_grounded
+        ? '✓ Hallucination Check Passed (Grounded)'
+        : '⚠ Groundedness Warning';
+
+      const cites = document.getElementById('citationsBox');
+      cites.innerHTML = '';
+      (payload.citations || []).forEach(c => {
+        const span = document.createElement('span');
+        span.className = 'cite-pill';
+        span.textContent = c;
+        cites.appendChild(span);
+      });
+    }
+
+    async function runQuery() {
+      const question = document.getElementById('question').value.trim();
+      if (!question) return;
+      const transport = document.getElementById('transport').value;
+      const department = document.getElementById('department').value || null;
+      const btn = document.getElementById('askBtn');
+
+      btn.disabled = true;
+      document.getElementById('timeline').innerHTML = '';
+      document.getElementById('answerBox').textContent = 'Running multi-agent workflow...';
+      document.getElementById('citationsBox').innerHTML = '';
+      document.getElementById('groundedStatus').textContent = '';
+
+      const body = { question, thread_id: 'web-ui', department };
+
+      try {
+        if (transport === 'sse') {
+          await streamSSE(body);
+        } else {
+          await streamWS(body);
+        }
+      } catch (err) {
+        document.getElementById('answerBox').textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function streamSSE(body) {
+      const res = await fetch('/api/v1/chat/stream', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let currentEvent = 'message';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (line.startsWith('event:')) {
+            currentEvent = line.slice(6).trim();
+          } else if (line.startsWith('data:')) {
+            const data = JSON.parse(line.slice(5).trim());
+            if (currentEvent === 'node_update') {
+              appendStep(data.node, data.trace);
+            } else if (currentEvent === 'done') {
+              renderFinal(data);
+            } else if (currentEvent === 'error') {
+              document.getElementById('answerBox').textContent = `Error: ${data.error}`;
+            }
+          }
+        }
+      }
+    }
+
+    function streamWS(body) {
+      return new Promise((resolve, reject) => {
+        const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+        const ws = new WebSocket(`${proto}://${location.host}/ws/chat`);
+        ws.onopen = () => ws.send(JSON.stringify(body));
+        ws.onmessage = (evt) => {
+          const data = JSON.parse(evt.data);
+          if (data.event === 'node_update') {
+            appendStep(data.node, data.trace);
+          } else if (data.event === 'done') {
+            renderFinal(data);
+            ws.close();
+            resolve();
+          } else if (data.event === 'error') {
+            document.getElementById('answerBox').textContent = `Error: ${data.error}`;
+            ws.close();
+            reject(new Error(data.error));
+          }
+        };
+        ws.onerror = () => reject(new Error('WebSocket connection error'));
+      });
+    }
+
+    async function ingestDirectory() {
+      const el = document.getElementById('ingestStatus');
+      el.textContent = 'Indexing data/raw_docs/...';
+      const res = await fetch('/api/v1/ingest/directory?recreate_collection=true', { method: 'POST' });
+      const data = await res.json();
+      el.textContent = res.ok
+        ? `✓ Indexed ${data.chunks_indexed} chunks from ${data.files_processed} PDFs into '${data.collection}'.`
+        : `Error: ${data.detail}`;
+    }
+
+    async function uploadPdf() {
+      const input = document.getElementById('pdfFile');
+      const el = document.getElementById('ingestStatus');
+      if (!input.files.length) { el.textContent = 'Select a PDF file first.'; return; }
+      const form = new FormData();
+      form.append('file', input.files[0]);
+      form.append('department', document.getElementById('uploadDept').value);
+      el.textContent = 'Uploading & indexing PDF...';
+      const res = await fetch('/api/v1/ingest/upload', { method: 'POST', body: form });
+      const data = await res.json();
+      el.textContent = res.ok
+        ? `✓ Uploaded & indexed ${data.chunks_indexed} chunks into '${data.collection}'.`
+        : `Error: ${data.detail}`;
+    }
+  </script>
+</body>
+</html>

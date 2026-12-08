@@ -1,0 +1,35 @@
+name: CI — Lint, Tests & RAG Regression Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint with Ruff
+        run: ruff check src scripts evals tests
+
+      - name: Generate sample enterprise PDFs & run unit/integration test suite
+        run: |
+          python scripts/generate_sample_pdfs.py
+          pytest -v
+
+      - name: Run Offline RAG Regression Evaluation Gate
+        run: python evals/run_ragas_eval.py --mode offline --in-memory --provider fastembed

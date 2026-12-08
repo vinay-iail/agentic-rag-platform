@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment & local DB/state
+.env
+data/*.db
+data/qdrant_storage/
+
+# OS & IDE
+.DS_Store
+.vscode/
+.idea/
